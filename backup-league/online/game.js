@@ -10,7 +10,7 @@
   const NAMES = {memory:'Memory Meltdown',gadget:'Gadget Graveyard',academy:'Academy Confidential'};
   const ALERTS = [
     {id:'HX06',time:'30 SECONDS',title:'Executive Coffee Crisis',division:'HOSPITALITY',desc:'The VIP reception begins in 30 seconds. Its espresso machine is dispensing harmless vegetable broth. Water and tea are available. No rescue systems are affected.'},
-    {id:'HX03',time:'90 SECONDS',title:'Cadets Near the Field',division:'ACADEMY PERIMETER',desc:'Three cadets are about to cross the unverified containment perimeter. A dispatch stand-back warning can stop their entry.'},
+    {id:'HX03',time:'90 SECONDS',title:'Cadets Near the Field',division:'ACADEMY PERIMETER',desc:'Three junior cadets are approaching the active containment field, believing it\'s safe to proceed. The field has not been independently verified as safe, and a surge could seriously injure or trap them. They\'ll cross the perimeter in 90 seconds unless Dispatch issues a STAND BACK order.'},
     {id:'HX08',time:'4 MINUTES',title:'Rescue Relay Lockout',division:'REMOTE OPS',desc:'The ONLY link that can send commands to release the Vanguard will lock permanently unless manual control is restored. Backup texts cannot operate rescue systems.'},
     {id:'HX14',time:'1 MINUTE',title:'Supply Database Offline',division:'SUPPLY OFFICE',desc:'The supply database goes offline for scheduled maintenance in one minute. Rescue supplies are already staged; the current operation is unaffected.'},
     {id:'HX02',time:'2 MINUTES',title:'Meteor Above HQ',division:'TRAINING DOME',desc:'A meteor will appear above the training dome in two minutes. The observatory confirms it is a scheduled holographic simulation, not a real impact.'},
