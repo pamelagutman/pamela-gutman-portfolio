@@ -56,3 +56,59 @@
 .fanfare-lights.is-playing i:nth-child(3n){animation-delay:.31s;background:#bb94ec}
 @keyframes fanflare{from{height:7px;opacity:.6}to{height:38px;opacity:1}}
 @media(prefers-reduced-motion:reduce){.fanfare-lights.is-playing i{animation:none;height:23px}}
+/* V8 route endpoint alignment only: connect HQ to chart R's first cable,
+   and chart K's last cable directly to the KEY terminal. */
+.board-route{height:43px;max-width:720px;margin:0 auto;position:relative;padding:0;text-align:left}
+.start-marker{position:absolute;left:calc(8.333333% + 1.667px);top:6px;width:11px;height:11px;border-radius:50%;background:#118d9b;border:2px solid #f1c46c;transform:translateX(-50%);z-index:1}
+.start-label{position:absolute;left:calc(8.333333% + 13.667px);top:0;white-space:nowrap;color:#225f69;font-size:.82rem;font-weight:900}
+.start-connector{position:absolute;left:calc(8.333333% + 1.667px);top:16px;height:32px;width:3px;background:#118d9b;transform:translateX(-50%);z-index:1}
+.bottom-terminal{height:89px;max-width:720px;margin:0 auto;position:relative;padding:0;text-align:left}
+.bottom-terminal .terminal-line{position:absolute;left:calc(71.031746% - 0.84px);top:-5px;width:3px;height:32px;margin:0;background:#118d9b;transform:translateX(-50%)}
+.bottom-terminal .key-node{position:absolute;left:calc(71.031746% - 0.84px);top:22px;transform:translateX(-50%)}
+.bottom-terminal .board-label{position:absolute;left:calc(71.031746% - 0.84px);top:70px;transform:translateX(-50%);margin:0;white-space:nowrap}
+
+/* v9: teach the true HQ-to-KEY criterion without revealing the chart order. */
+.signal-guide{background:#132f43;border:1px solid #62a9b8;border-left:5px solid var(--gold);border-radius:12px;padding:13px 17px;margin-bottom:17px;color:#edf5f7}
+.signal-guide>strong{display:block;color:#f5c568;letter-spacing:.045em;font-size:.89rem;margin-bottom:9px}
+.signal-guide ol{margin:0;padding-left:23px;display:grid;gap:6px;font-size:.9rem;line-height:1.46}
+.signal-guide li::marker{color:#77e1e5;font-weight:900}
+.signal-guide b{color:#ffdc83}
+
+/* v10: earned chart rewards and clear safety-file submission step. */
+.earned-fragment{margin:13px 0 15px;padding:13px;border-radius:11px;background:#0b2239;border:1px solid #507c8e;max-width:620px}
+.earned-fragment .mini-label{color:#f4c76e;margin:0 0 9px}
+.earned-fragment-art,.inventory-chart{overflow:hidden;border-radius:7px;border:2px solid #6f99ae;background:#0f263e}
+.earned-fragment-art svg,.inventory-chart svg{display:block;width:100%;height:auto}
+.earned-caption{font-size:.83rem;margin:10px 0 0!important;color:#c7e3eb!important;line-height:1.45}
+.fragment-inventory{background:#11253b;border:1px solid #55788f;border-radius:15px;padding:19px;margin:22px 0}
+.inventory-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:13px;margin-bottom:13px}
+.inventory-head h3{font-family:var(--legible-comic);font-size:1.18rem;line-height:1.3;margin:0}
+.inventory-head .eyebrow{font-size:.67rem;color:#f4c76e;margin:0 0 4px}
+.inventory-head p{font-size:.82rem;color:#d5e2eb;max-width:410px;margin:0}
+.inventory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.inventory-item{border:1px solid #54748b;border-radius:9px;padding:10px;background:#091f34;min-width:0}
+.inventory-item.pending{opacity:.82;border-style:dashed}
+.inventory-status{display:flex;flex-direction:column;gap:2px;margin-bottom:7px}
+.inventory-status strong{font-size:.85rem;color:#f3f7fa}
+.inventory-status span{font-size:.67rem;letter-spacing:.055em;font-weight:800;color:#81e2ce}
+.inventory-item.pending .inventory-status span{color:#b5c7d7}
+.inventory-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#152c44;border:1px dashed #68889a;border-radius:7px;aspect-ratio:504/128}
+.inventory-placeholder span{font-size:1.28rem;color:#7b95a5;line-height:1}
+.inventory-placeholder small{font-size:.55rem;font-weight:800;color:#acc0ce;letter-spacing:.03em}
+.file-submission{margin:14px 0 0;padding:12px;border:1px solid #5d7894;background:#12263a;border-radius:9px}
+.file-submission p{font-size:.85rem;margin-bottom:10px}
+.file-submission .btn{width:100%;white-space:normal}
+.file-submission .response{margin:12px 0 0}
+@media(max-width:750px){.inventory-grid{grid-template-columns:1fr}.inventory-head{display:block}.inventory-head p{margin-top:8px}}
+
+/* v11: visually scannable three-step finale; hints remain available below the matrix. */
+.finale-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:0 0 20px}
+.finale-step{display:flex;gap:11px;align-items:flex-start;border:1px solid #547f91;border-radius:11px;background:#132e43;padding:15px 14px;min-width:0}
+.finale-step .step-number{display:grid;place-items:center;flex:none;width:34px;height:34px;background:#26334a;border:1px solid var(--gold);border-radius:8px;color:var(--gold);font-size:.87rem;font-weight:900}
+.finale-step strong{display:block;color:#f5c568;letter-spacing:.07em;font-size:.84rem;margin:0 0 5px}
+.finale-step p{font-size:.87rem;line-height:1.46;margin:0;color:#e2eef3}
+.finale-step b{color:#fff6d6}
+.finale-console-status h3{margin:2px 0 8px;font-family:var(--legible-comic);font-weight:900}
+.finale-console-status p:last-child{font-size:.91rem;line-height:1.5}
+@media(max-width:950px){.finale-steps{grid-template-columns:1fr}}
+@media(max-width:640px){.finale-steps{gap:8px;margin-bottom:14px}.finale-step{padding:11px}.finale-step .step-number{width:31px;height:31px}.finale-step p{font-size:.84rem}}
