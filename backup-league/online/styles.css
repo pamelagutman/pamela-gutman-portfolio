@@ -112,3 +112,35 @@
 .finale-console-status p:last-child{font-size:.91rem;line-height:1.5}
 @media(max-width:950px){.finale-steps{grid-template-columns:1fr}}
 @media(max-width:640px){.finale-steps{gap:8px;margin-bottom:14px}.finale-step{padding:11px}.finale-step .step-number{width:31px;height:31px}.finale-step p{font-size:.84rem}}
+
+/* v14: Explicit word-picture answer verification: feedback where players expect it. */
+.exam-check-panel{margin-top:17px;padding:18px 19px;border:2px solid var(--gold);border-radius:13px;background:#142b41;box-shadow:0 5px 22px #050f2045}
+.exam-check-top{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.exam-check-top h3{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:1.2rem;margin:5px 0 6px}
+.exam-check-top p{margin-bottom:0;color:#d5e4ef}
+.exam-check-top .mini-label{color:var(--gold)}
+.exam-check-top .btn{min-height:45px;white-space:nowrap}
+#academy-check-feedback{margin-top:14px;scroll-margin-top:18px;border-radius:8px}
+#academy-check-feedback .response{margin:0}
+#academy-check-feedback:focus{outline:3px solid var(--gold);outline-offset:3px}
+.exam-check-prompt{color:#c9dfeb;font-size:.87rem;margin:0}
+.exam-check-result{padding:14px 16px}
+.exam-check-result strong{font-size:1.02rem}
+.exam-check-result p{margin:7px 0 0}
+.exam-check-recheck{background:#213e51;border:1px solid #648e9c}
+.exam-guide{margin-top:12px;padding-top:12px;border-top:1px solid #b75e57}
+.exam-guide .btn{border-color:#f2c0b3;color:#fff}
+.exam-guide p{color:#f5e9df;margin:0}
+@media(max-width:640px){.exam-check-panel{padding:14px}.exam-check-top .btn{width:100%;white-space:normal}}
+
+/* v15: Illustrated ultraviolet flashlight replaces explanatory text after verification. */
+.uv-tool-wrap{display:flex;align-items:center;justify-content:flex-start;margin-top:14px}
+.uv-flashlight{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;min-width:177px;min-height:131px;padding:8px 15px 10px;border:2px solid #8b78c3;border-radius:15px;background:linear-gradient(145deg,#16243b,#283255);color:#efe6ff;box-shadow:0 0 0 1px #c7a1f02a,0 6px 18px #060f20a8;transition:box-shadow .18s,transform .18s,border-color .18s,background .18s}
+.uv-flashlight:hover{transform:translateY(-2px);border-color:#dbc0ff;box-shadow:0 0 17px #a577ee6e,0 8px 19px #060f20a8}
+.uv-flashlight:focus-visible{outline:3px solid #efcf70;outline-offset:4px}
+.uv-flashlight.is-on{border-color:#d2a4ff;background:linear-gradient(145deg,#332254,#4b3578);box-shadow:0 0 20px #a96ef78f,0 6px 18px #060f20a8}
+.uv-flashlight-art{display:block;width:165px;max-width:100%;height:91px;overflow:visible}
+.uv-flashlight .uv-beam{opacity:0;transition:opacity .18s}
+.uv-flashlight.is-on .uv-beam{opacity:1}
+.uv-flashlight-label{font-weight:900;font-size:.79rem;letter-spacing:.095em;line-height:1.2}
+@media(prefers-reduced-motion:reduce){.uv-flashlight,.uv-flashlight .uv-beam{transition:none}}

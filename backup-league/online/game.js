@@ -61,7 +61,7 @@
     academy:{primary:{start:252,end:42,symbols:[{name:'shield',x:147,y:65}]},decoy:{start:358,end:252,symbols:[{name:'target',x:306,y:70}]}},
     gadget:{primary:{start:42,end:358,symbols:[{name:'bypass',x:126,y:42},{name:'bolt',x:286,y:90}]},decoy:{start:358,end:464,symbols:[{name:'alert',x:410,y:68}]}}
   };
-  const blank=()=>({started:false,solved:{memory:false,gadget:false,academy:false},hints:{memory:0,gadget:0,academy:0,finale:0},queue:[],memoryCheck:null,profile:'01',gadgetCheck:null,academyAnswers:['','','',''],uv:false,hatch:null,auditReviewed:null,choice:null,order:['academy','gadget','memory'],flips:[true,false,true],routeTraced:false,traceCheck:null,code:[],codeAttempts:0,won:false,callsign:''});
+  const blank=()=>({started:false,solved:{memory:false,gadget:false,academy:false},hints:{memory:0,gadget:0,academy:0,finale:0},queue:[],memoryCheck:null,profile:'01',gadgetCheck:null,academyAnswers:['','','',''],academyVerified:false,academyCheckResult:null,academyCheckAttempts:0,academyRevealTarget:false,uv:false,hatch:null,auditReviewed:null,choice:null,order:['academy','gadget','memory'],flips:[true,false,true],routeTraced:false,traceCheck:null,code:[],codeAttempts:0,won:false,callsign:''});
   function load(){try{const p=JSON.parse(sessionStorage.getItem(STORAGE_KEY)||'null');if(!p || typeof p!=='object')return blank();const v=blank();const s={...v,...p,solved:{...v.solved,...p.solved},hints:{...v.hints,...p.hints}};if(!Array.isArray(s.queue)||!Array.isArray(s.academyAnswers)||!Array.isArray(s.order)||!Array.isArray(s.flips)||!Array.isArray(s.code))return blank();return s;}catch{return blank();}}
   let state=load();let page=state.started?'hub':'intro';const view=document.getElementById('view');const game=document.getElementById('game');const intro=document.getElementById('intro');const back=document.getElementById('back-home');const live=document.getElementById('live-status');
   function save(){try{sessionStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{}}
@@ -87,9 +87,66 @@
     `<div class="between"><i></i><i></i><span>READ</span><i></i><i></i></div>`,
     `<div class="secret-stack"><div class="secret-top"><span class="secret-arrow" aria-hidden="true">➜</span><span>SECRET</span></div><span>SECRET</span><span>SECRET</span></div>`
   ][i];}
-  function correctPhrases(){return REBUSES.every((r,i)=>/^[A-Za-z ]+$/.test(state.academyAnswers[i]) && state.academyAnswers[i].trim().replace(/ +/g,' ').toUpperCase()===r.answer);}
+  function phraseMatches(r,i){const answer=state.academyAnswers[i];return /^[A-Za-z ]+$/.test(answer) && answer.trim().replace(/ +/g,' ').toUpperCase()===r.answer;}
+  function correctPhrases(){return REBUSES.every(phraseMatches);}
+  // Word-picture verification is an intentional player action, not a silent auto-check.
+  // The optional second-attempt clue identifies only an item to revisit, never its answer.
+  // The ultraviolet light is an earned tool, shown only after exam verification.
+  // Its inline SVG keeps the entire interactive control available offline.
+  function uvFlashlightMarkup(){
+    const active=state.uv;
+    return `<div class="uv-tool-wrap"><button type="button" class="uv-flashlight ${active?'is-on':''}" data-action="uv-toggle" aria-pressed="${active}" aria-label="${active?'Turn off':'Turn on'} UV flashlight" title="${active?'Turn UV flashlight off':'Turn UV flashlight on'}"><svg class="uv-flashlight-art" viewBox="0 0 204 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+      <defs><linearGradient id="uv-body-shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3c7d9"/><stop offset=".47" stop-color="#617e9a"/><stop offset="1" stop-color="#29445e"/></linearGradient><linearGradient id="uv-light-beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c495ff" stop-opacity=".8"/><stop offset="1" stop-color="#bb90fc" stop-opacity="0"/></linearGradient></defs>
+      <g transform="rotate(-15 105 52)"><path class="uv-beam" d="M150 41 L203 12 L203 98 L150 67 Z" fill="url(#uv-light-beam)"/><path class="uv-beam uv-beam-line" d="M154 45 L201 22 M155 65 L201 88" fill="none" stroke="#c9a6ff" stroke-width="2"/><rect x="30" y="43" width="107" height="31" rx="9" fill="url(#uv-body-shine)" stroke="#d9e7ee" stroke-width="2"/><rect x="30" y="45" width="24" height="27" rx="5" fill="#2a4966" stroke="#abc9dc" stroke-width="1.5"/><path d="M45 45 L45 72" stroke="#4e7192" stroke-width="2"/><rect x="96" y="40" width="27" height="37" rx="5" fill="#43607d" stroke="#cbdce8" stroke-width="2"/><path d="M120 40 L147 36 Q153 37 153 43 L153 73 Q153 79 147 80 L120 77 Z" fill="#6684a6" stroke="#dce8f3" stroke-width="2"/><ellipse cx="151" cy="58" rx="5" ry="21" fill="#c8b2e9" stroke="#eed7ff" stroke-width="2"/><rect x="70" y="40" width="22" height="7" rx="3" fill="#101f36" stroke="#e8d9ff" stroke-width="1.5"/><rect x="76" y="38" width="10" height="7" rx="3" fill="${active?'#ae74fa':'#5b7188'}" stroke="#e9dcff" stroke-width="1"/></g>
+      <path class="uv-beam uv-spark" d="M183 20 L186 11 L189 20 L197 23 L189 26 L186 34 L183 26 L176 23 Z" fill="#e9c7ff"/>
+    </svg><span class="uv-flashlight-label">UV FLASHLIGHT</span></button><span class="sr-only" role="status">UV illumination ${active?'active':'inactive'}. ${active?'Look for highlighted letters in your answers.':''}</span></div>`;
+  }
+  function academyCheckMarkup(){
+    const status=state.academyCheckResult;
+    const verified=REBUSES.filter(phraseMatches).length;
+    const completed=state.academyAnswers.filter(v=>v.trim().length>0).length;
+    if(status==='success')return `<div class="response success exam-check-result"><strong>EXAM VERIFIED · 4 OF 4 CORRECT</strong><p>All phrases accepted. Use the right light source to uncover the officer-file key.</p></div>`;
+    if(status==='incomplete')return `<div class="response error exam-check-result"><strong>EXAM INCOMPLETE · ${completed} OF 4 ENTERED</strong><p>Enter an answer for each word picture, then check your work.</p></div>`;
+    if(status==='edited')return `<div class="response exam-check-result exam-check-recheck"><strong>ANSWERS UPDATED</strong><p>Ready for another check? Use the button above to verify your revisions.</p></div>`;
+    if(status==='wrong'){
+      const target=REBUSES.findIndex((r,i)=>!phraseMatches(r,i));
+      const extra=state.academyCheckAttempts>=2?
+        `<div class="exam-guide">${state.academyRevealTarget?
+            `<p><strong>H.E.L.P.E.R. SUGGESTS:</strong> Recheck <strong>WORD PICTURE ${String(target+1).padStart(2,'0')}</strong>. Check the phrase, spelling, and word spacing. I will not be providing the answer. Apparently that's "learning."</p>`:
+            `${btn('Show which word picture needs another look','academy-guide','btn btn-quiet btn-small')}`}</div>`:'';
+      return `<div class="response error exam-check-result"><strong>ARCHIVE LOCKED · ${verified} OF 4 VERIFIED</strong><p>${verified===3?'One phrase does not match the Academy records.':'Some phrases do not match the Academy records.'} Double-check spelling and word order, then try again.</p>${extra}</div>`;
+    }
+    return `<p class="exam-check-prompt">Check your answers when all four phrases are complete. The archive will stay locked until your exam is verified.</p>`;
+  }
+  function academyAccessMessage(){
+    if(!state.academyVerified)return 'Finish the word-picture exam and select CHECK MY ANSWERS above. Then use the right light source to access the officer files.';
+    if(!state.uv)return 'EXAM VERIFIED. Use the right light source to unlock the officer files.';
+    return 'EXAM VERIFIED. UV evidence is ready. Choose an officer file to inspect.';
+  }
+  function updateAcademyAccess(){
+    const status=document.getElementById('academy-access-message');
+    if(status)status.textContent=academyAccessMessage();
+    const unlocked=state.academyVerified && correctPhrases() && state.uv;
+    document.querySelectorAll('.vault [data-action="hatch"]').forEach(button=>{
+      button.disabled=!unlocked;
+      const note=button.querySelector('small');
+      if(note)note.textContent=unlocked?'Open file hatch':'Restricted until exam complete';
+    });
+    const feedback=document.getElementById('academy-check-feedback');
+    if(feedback)feedback.innerHTML=academyCheckMarkup();
+    const button=document.querySelector('[data-action="academy-check"]');
+    if(button){button.disabled=state.academyVerified;button.textContent=state.academyVerified?'EXAM VERIFIED ✓':'CHECK MY ANSWERS';}
+  }
+  function focusAcademyFeedback(){
+    requestAnimationFrame(()=>{
+      const feedback=document.getElementById('academy-check-feedback');
+      if(!feedback)return;
+      feedback.focus({preventScroll:true});
+      feedback.scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+  }
   function hatchText(){if(!state.hatch)return '';const content={HALO:['ACADEMY ADMINISTRATION · CALENDAR TRANSFER','Lunch coverage, helmet fittings, and mandatory cape-length inspections. No containment safety evidence attached.'],NOVA:['ACADEMY TRAINING · TRAINING ROSTER','Fourteen cadets passed the evacuation quiz. Nine passed the practical drill. No containment field audit attached.'],VALE:['OFFICER VALE · UNSAFE SENSOR DEPENDENCY','Both green clearance lights rely on the SAME damaged sensor. There is NO independent verification that the field is safe. A surge could injure cadets who enter. Safety policy requires TWO functioning, INDEPENDENT readings before entry.'],ECHO:['HQ COMMUNICATIONS · SYSTEM TEST','Audio relay passed. H.E.L.P.E.R. passed only 3 of its last 17 judgment checks. No safety clearance in this file.']}[state.hatch];return `<div class="response ${state.auditReviewed==='VALE'&&state.hatch==='VALE'?'success':''}"><strong>${content[0]}</strong><p>${content[1]}</p></div>`;}
-  function academy(){const unlocked=correctPhrases() && state.uv;const bad=state.choice==='A'?`<div class="response error"><strong>UNSAFE / CADETS INJURED · SIMULATED CONSEQUENCE</strong><p>The simulator sends cadets into the unverified field. It surges. Two cadets are injured, and a third needs emergency extraction. No one has entered yet. Both green indicators shared ONE damaged sensor. Reconsider your decision.</p>${btn('Reconsider the risk assessment','academy-retry','btn btn-small')}</div>`:'';return `<section class="stage academy">${header('CHAPTER 03 // SAFETY / RISK','ACADEMY CONFIDENTIAL','Two Academy safety lights are green, and H.E.L.P.E.R. wants cadets sent into containment. A separate officer’s audit is locked inside the training archive. Recover it before making a risk assessment.')}<div class="panel"><p class="mini-label">ACADEMY SAFETY DIVISION // WORD-PICTURE EXAM</p><p>Word position is part of each clue. Example: MAN printed above BOARD means “man overboard.” Complete each familiar phrase, one letter per box. The gaps show spaces between words. Enter letters and spaces only.</p><div class="rebus-grid">${REBUSES.map((r,i)=>`<article class="rebus"><h4>WORD PICTURE 0${i+1}</h4><div class="rebus-visual">${picture(i)}</div><p class="answer-hint">ANSWER (${r.words.join(' / ')} LETTERS)</p><div class="answer-boxes" data-boxes="${i}">${letters(state.academyAnswers[i],r)}</div><label for="answer-${i}" class="sr-only">Answer to word-picture puzzle ${i+1}</label><input id="answer-${i}" class="word-input" data-answer="${i}" type="text" maxlength="40" value="${escapeHTML(state.academyAnswers[i])}" autocomplete="off" spellcheck="false" placeholder="Type the phrase"></article>`).join('')}</div><div class="panel" style="margin:17px 0 0;background:#27314b"><p class="mini-label">HANDWRITTEN ARCHIVE MARGIN NOTE</p><p style="font-style:italic">“The right light can illuminate the path forward.”</p><div class="action-row">${btn(state.uv?'Turn UV flashlight off':'Use UV flashlight','uv-toggle','btn uv-action',`aria-pressed="${state.uv}"`)}<span class="quiet">${state.uv?'UV illumination ON · Look for glowing underlines beneath letters.':'UV illumination OFF · Something may be hiding in the answer boxes.'}</span></div></div></div>${unlocked?'<p class="sr-only">UV reveals a marked letter in each answer, in clue order: V, A, L, E.</p>':''}<div class="stage-split"><div><div class="panel"><p class="mini-label">CLASSIFIED OPERATIONS // INSPECTOR FILE VAULT</p><h3>Which officer’s file contains the audit?</h3><p>${unlocked?'The exam is complete and the UV marks are visible. Open the file named by the four marked letters.':'Complete all four word-picture answers and use the right light source to unlock the archive.'}</p><div class="vault">${['HALO','NOVA','VALE','ECHO'].map((name,i)=>`<button type="button" data-action="hatch" data-id="${name}" ${!unlocked?'disabled':''} aria-expanded="${state.hatch===name}"><strong>FILE 0${i+1}</strong><br>${name}<small>${unlocked?'Open file hatch':'Restricted until exam complete'}</small></button>`).join('')}</div>${hatchText()}${state.hatch?`<div class="file-submission"><p class="quiet">Inspect the evidence, then decide whether this is the record that supports your safety assessment.</p>${btn(state.auditReviewed===state.hatch?(state.hatch==='VALE'?'AUDIT VERIFIED ✓':'REVIEW COMPLETE · NO AUDIT FOUND'):'SUBMIT THIS FILE FOR SAFETY REVIEW','academy-submit','btn btn-primary',state.auditReviewed===state.hatch?'disabled':'')}${state.auditReviewed===state.hatch?(state.hatch==='VALE'?'<div class="response success"><strong>FIELD AUDIT ACCEPTED</strong><p>The independent safety review is authorized. Make your risk decision below.</p></div>':'<div class="response error"><strong>FIELD AUDIT NOT FOUND</strong><p>This file does not contain an independent containment safety audit. Inspect another officer file and try again.</p></div>'):''}</div>`:''}</div>${state.auditReviewed==='VALE'&&state.hatch==='VALE'?`<div class="panel"><p class="mini-label">RISK ASSESSMENT // JUNIOR CADETS</p><h3>What is the defensible response?</h3><p>Junior cadets are waiting to enter the active containment area. A surge could injure or trap them. Make your decision using Officer Vale’s audit.</p><div class="risk-choices">${btn('A / DEPLOY CADETS','academy-choice','btn btn-danger','data-id="A"')}${btn('B / HOLD + VERIFY','academy-choice','btn btn-success','data-id="B"')}</div>${bad}</div>`:''}</div><div>${hintBlock('academy')}${resultBlock('academy')}</div></div></section>`;}
+  function academy(){const unlocked=state.academyVerified && correctPhrases() && state.uv;const bad=state.choice==='A'?`<div class="response error"><strong>UNSAFE / CADETS INJURED · SIMULATED CONSEQUENCE</strong><p>The simulator sends cadets into the unverified field. It surges. Two cadets are injured, and a third needs emergency extraction. No one has entered yet. Both green indicators shared ONE damaged sensor. Reconsider your decision.</p>${btn('Reconsider the risk assessment','academy-retry','btn btn-small')}</div>`:'';return `<section class="stage academy">${header('CHAPTER 03 // SAFETY / RISK','ACADEMY CONFIDENTIAL','Two Academy safety lights are green, and H.E.L.P.E.R. wants cadets sent into containment. A separate officer’s audit is locked inside the training archive. Recover it before making a risk assessment.')}<div class="panel"><p class="mini-label">ACADEMY SAFETY DIVISION // WORD-PICTURE EXAM</p><p>Word position is part of each clue. Example: MAN printed above BOARD means “man overboard.” Complete each familiar phrase, one letter per box. The gaps show spaces between words. Enter letters and spaces only.</p><div class="rebus-grid">${REBUSES.map((r,i)=>`<article class="rebus"><h4>WORD PICTURE 0${i+1}</h4><div class="rebus-visual">${picture(i)}</div><p class="answer-hint">ANSWER (${r.words.join(' / ')} LETTERS)</p><div class="answer-boxes" data-boxes="${i}">${letters(state.academyAnswers[i],r)}</div><label for="answer-${i}" class="sr-only">Answer to word-picture puzzle ${i+1}</label><input id="answer-${i}" class="word-input" data-answer="${i}" type="text" maxlength="40" value="${escapeHTML(state.academyAnswers[i])}" autocomplete="off" spellcheck="false" placeholder="Type the phrase"></article>`).join('')}</div><div class="exam-check-panel" aria-labelledby="exam-check-heading"><div class="exam-check-top"><div><p class="mini-label">ACADEMY SAFETY DIVISION // EXAM VERIFICATION</p><h3 id="exam-check-heading">Ready to submit your answers?</h3><p>Complete the four phrases, then check your work.</p></div>${btn(state.academyVerified?'EXAM VERIFIED ✓':'CHECK MY ANSWERS','academy-check','btn btn-primary',state.academyVerified?'disabled':'')}</div><div id="academy-check-feedback" tabindex="-1" role="status" aria-live="polite">${academyCheckMarkup()}</div></div><div class="panel" style="margin:17px 0 0;background:#27314b"><p class="mini-label">HANDWRITTEN ARCHIVE MARGIN NOTE</p><p style="font-style:italic">“The right light can illuminate the path forward.”</p>${state.academyVerified?uvFlashlightMarkup():''}</div></div>${unlocked?'<p class="sr-only">UV reveals a marked letter in each answer, in clue order: V, A, L, E.</p>':''}<div class="stage-split"><div><div class="panel"><p class="mini-label">CLASSIFIED OPERATIONS // INSPECTOR FILE VAULT</p><h3>Which officer’s file contains the audit?</h3><p id="academy-access-message" role="status" aria-live="polite">${academyAccessMessage()}</p><div class="vault">${['HALO','NOVA','VALE','ECHO'].map((name,i)=>`<button type="button" data-action="hatch" data-id="${name}" ${!unlocked?'disabled':''} aria-expanded="${state.hatch===name}"><strong>FILE 0${i+1}</strong><br>${name}<small>${unlocked?'Open file hatch':'Restricted until exam complete'}</small></button>`).join('')}</div>${hatchText()}${state.hatch?`<div class="file-submission"><p class="quiet">Inspect the evidence, then decide whether this is the record that supports your safety assessment.</p>${btn(state.auditReviewed===state.hatch?(state.hatch==='VALE'?'AUDIT VERIFIED ✓':'REVIEW COMPLETE · NO AUDIT FOUND'):'SUBMIT THIS FILE FOR SAFETY REVIEW','academy-submit','btn btn-primary',state.auditReviewed===state.hatch?'disabled':'')}${state.auditReviewed===state.hatch?(state.hatch==='VALE'?'<div class="response success"><strong>FIELD AUDIT ACCEPTED</strong><p>The independent safety review is authorized. Make your risk decision below.</p></div>':'<div class="response error"><strong>FIELD AUDIT NOT FOUND</strong><p>This file does not contain an independent containment safety audit. Inspect another officer file and try again.</p></div>'):''}</div>`:''}</div>${state.auditReviewed==='VALE'&&state.hatch==='VALE'?`<div class="panel"><p class="mini-label">RISK ASSESSMENT // JUNIOR CADETS</p><h3>What is the defensible response?</h3><p>Junior cadets are waiting to enter the active containment area. A surge could injure or trap them. Make your decision using Officer Vale’s audit.</p><div class="risk-choices">${btn('A / DEPLOY CADETS','academy-choice','btn btn-danger','data-id="A"')}${btn('B / HOLD + VERIFY','academy-choice','btn btn-success','data-id="B"')}</div>${bad}</div>`:''}</div><div>${hintBlock('academy')}${resultBlock('academy')}</div></div></section>`;}
   function iconSVG(name){const s='stroke="#e9fbff" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';const m={
     eye:`<path d="M -12 0 Q 0 -12 12 0 Q 0 12 -12 0 Z" ${s}/><circle r="4" fill="#e9fbff"/>`,
     shield:`<path d="M 0 -12 L 10 -8 L 9 4 Q 5 12 0 14 Q -9 8 -9 1 L -10 -8 Z" ${s}/>`,
@@ -222,9 +279,21 @@
     if(a==='memory-check'){if(state.queue.join(',')==='HX03,HX08,HX17'){finish('memory');}else{state.memoryCheck='wrong';save();render();msg('Signal not restored. Review threat and deadline.');}return;}
     if(a==='profile'){if(state.solved.gadget)return;state.profile=id;state.gadgetCheck=null;save();render();return;}
     if(a==='gadget-check'){if(state.solved.gadget)return;if(state.profile==='06'){finish('gadget');}else{state.gadgetCheck='wrong';save();render();msg('No transfer. A crew requirement was not met.');}return;}
-    if(a==='uv-toggle'){state.uv=!state.uv;save();render();return;}
-    if(a==='hatch' && correctPhrases() && state.uv){state.hatch=id;state.auditReviewed=null;state.choice=null;save();render();return;}
-    if(a==='academy-submit' && correctPhrases() && state.uv && state.hatch){state.auditReviewed=state.hatch;state.choice=null;save();render();msg(state.hatch==='VALE'?'Field audit accepted. The risk assessment is authorized.':'This record has no independent safety audit. Try another file.');return;}
+    if(a==='academy-check'){
+      updateAcademyAnswersFromFields();
+      const completed=state.academyAnswers.filter(v=>v.trim().length>0).length;
+      if(completed<4){state.academyVerified=false;state.academyCheckResult='incomplete';}
+      else if(correctPhrases()){state.academyVerified=true;state.academyCheckResult='success';state.academyRevealTarget=false;}
+      else {state.academyVerified=false;state.academyCheckResult='wrong';state.academyCheckAttempts++;state.academyRevealTarget=false;}
+      save();render();focusAcademyFeedback();
+      msg(state.academyVerified?'Exam verified. Use the right light source.':'Exam not verified. Check the result below the word pictures.');return;
+    }
+    if(a==='academy-guide' && state.academyCheckAttempts>=2 && state.academyCheckResult==='wrong'){
+      state.academyRevealTarget=true;save();updateAcademyAccess();focusAcademyFeedback();return;
+    }
+    if(a==='uv-toggle'){if(!state.academyVerified)return;state.uv=!state.uv;save();render();document.querySelector('[data-action="uv-toggle"]')?.focus({preventScroll:true});msg(state.uv?'UV flashlight on. Look for highlighted letters in the answer boxes.':'UV flashlight off.');return;}
+    if(a==='hatch'){updateAcademyAnswersFromFields();if(state.academyVerified && correctPhrases() && state.uv){state.hatch=id;state.auditReviewed=null;state.choice=null;save();render();}else updateAcademyAccess();return;}
+    if(a==='academy-submit' && state.academyVerified && correctPhrases() && state.uv && state.hatch){state.auditReviewed=state.hatch;state.choice=null;save();render();msg(state.hatch==='VALE'?'Field audit accepted. The risk assessment is authorized.':'This record has no independent safety audit. Try another file.');return;}
     if(a==='academy-choice' && state.hatch==='VALE' && state.auditReviewed==='VALE'){state.choice=id;if(id==='B'){finish('academy');}else{save();render();msg('Simulated unsafe outcome. Review the audit and try again.');}return;}
     if(a==='academy-retry'){state.choice=null;save();render();return;}
     if(a==='flip'){const i=Number(el.dataset.index);state.flips[i]=!state.flips[i];state.traceCheck=null;state.routeTraced=false;state.code=[];state.codeAttempts=0;save();render();return;}
@@ -235,8 +304,49 @@
     if(a==='authorize' && state.routeTraced && state.code.length===5){if(state.code.join(',')===CORRECT.join(',')){state.won=true;save();navigate('victory');msg('Achievement unlocked. Vanguard released.');}else{state.codeAttempts++;state.code=[];save();render();msg('Signal rejected. Try again.');}return;}
     if(a==='fanfare'){fanfare();return;}
   }
-  function changeHandler(e){const el=e.target;if(el.matches('[data-slot]')){const i=Number(el.dataset.slot),newId=el.value;const j=state.order.indexOf(newId);if(j>=0&&j!==i){[state.order[i],state.order[j]]=[state.order[j],state.order[i]];[state.flips[i],state.flips[j]]=[state.flips[j],state.flips[i]];state.traceCheck=null;state.routeTraced=false;state.code=[];state.codeAttempts=0;save();render();}}if(el.matches('[data-answer]')){save();}}
-  function inputHandler(e){const el=e.target;if(el.matches('[data-answer]')){const wasReady=correctPhrases();let idx=Number(el.dataset.answer);const clean=el.value.replace(/[^A-Za-z ]/g,'');if(clean!==el.value){const cursor=el.selectionStart;el.value=clean;try{el.setSelectionRange(Math.min(cursor,clean.length),Math.min(cursor,clean.length));}catch{}msg('Only letters and spaces are accepted in word-picture answers.');}state.academyAnswers[idx]=el.value;const container=document.querySelector(`[data-boxes="${idx}"]`);if(container){container.innerHTML=letters(el.value,REBUSES[idx]);}save();if(state.uv && wasReady!==correctPhrases()){render();}}if(el.matches('[data-callsign]')){state.callsign=el.value;save();}}
+  function changeHandler(e){const el=e.target;if(el.matches('[data-slot]')){const i=Number(el.dataset.slot),newId=el.value;const j=state.order.indexOf(newId);if(j>=0&&j!==i){[state.order[i],state.order[j]]=[state.order[j],state.order[i]];[state.flips[i],state.flips[j]]=[state.flips[j],state.flips[i]];state.traceCheck=null;state.routeTraced=false;state.code=[];state.codeAttempts=0;save();render();}}if(el.matches('[data-answer]'))syncAcademyAnswer(el);}
+  function invalidateAcademyCheck(){
+    state.uv=false; // Editing an answer re-locks the UV tool until verification.
+    const attempted=Boolean(state.academyCheckResult);
+    state.academyVerified=false;
+    state.academyCheckResult=attempted?'edited':null;
+    state.academyRevealTarget=false;
+    state.hatch=null;
+    state.auditReviewed=null;
+    state.choice=null;
+  }
+  function updateAcademyAnswersFromFields(){
+    let changed=false;
+    document.querySelectorAll('[data-answer]').forEach(el=>{
+      const i=Number(el.dataset.answer);
+      if(!Number.isInteger(i)||i<0||i>=REBUSES.length)return;
+      const clean=el.value.replace(/[^A-Za-z ]/g,'');
+      if(el.value!==clean)el.value=clean;
+      if(state.academyAnswers[i]!==clean){state.academyAnswers[i]=clean;changed=true;}
+    });
+    if(changed)invalidateAcademyCheck();
+    save();return changed;
+  }
+  function syncAcademyAnswer(el){
+    const i=Number(el.dataset.answer);
+    if(!Number.isInteger(i)||i<0||i>=REBUSES.length)return;
+    const clean=el.value.replace(/[^A-Za-z ]/g,'');
+    if(clean!==el.value){
+      const cursor=el.selectionStart;
+      el.value=clean;
+      try{el.setSelectionRange(Math.min(cursor,clean.length),Math.min(cursor,clean.length));}catch{}
+      msg('Only letters and spaces are accepted in word-picture answers.');
+    }
+    const wasVerified=state.academyVerified;
+    if(state.academyAnswers[i]!==clean){state.academyAnswers[i]=clean;invalidateAcademyCheck();}
+    const boxes=document.querySelector(`[data-boxes="${i}"]`);
+    if(boxes)boxes.innerHTML=letters(clean,REBUSES[i]);
+    save();
+    if(wasVerified && !state.academyVerified)render();
+    else updateAcademyAccess();
+  }
+  function inputHandler(e){const el=e.target;if(el.matches('[data-answer]'))syncAcademyAnswer(el);if(el.matches('[data-callsign]')){state.callsign=el.value;save();}}
+
   document.body.addEventListener('click',clickHandler);document.body.addEventListener('change',changeHandler);document.body.addEventListener('input',inputHandler);
   back.addEventListener('click',()=>navigate('hub'));
   if(QUICK)document.title='The Backup League | Five-Minute Dispatch Challenge';
